@@ -1,0 +1,646 @@
+<Window
+    x:Class="SmartSchedule.Views.SmartScheduleView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModel="clr-namespace:SmartSchedule.ViewModels"
+    xmlns:views="clr-namespace:SmartSchedule.Views"
+    xmlns:models="clr-namespace:SmartSchedule.Models"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModel:SmartScheduleViewModel}"
+    Title="SmartSchedule"
+    Height="650"
+    Width="1100"
+    MinWidth="850"
+    MinHeight="480"
+    WindowStartupLocation="CenterScreen"
+    Background="#F8FAFC"
+    FontFamily="Segoe UI"
+    TextOptions.TextFormattingMode="Display"
+    AllowDrop="True"
+    Drop="DropZone_Drop"
+    PreviewDragOver="DropZone_PreviewDragOver">
+
+    <Window.Resources>
+        <views:StatusToBrushConverter x:Key="StatusToBrush" />
+        <views:StatusToBackgroundConverter x:Key="StatusToBg" />
+        <views:StringToVisibilityConverter x:Key="StringToVis" />
+        <views:CountToVisibilityConverter x:Key="CountToVis" />
+        <views:BooleanToVisibilityInvertConverter x:Key="BoolToVisInvert" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Toolbar Button Styles -->
+        <Style x:Key="AddTablesButton" TargetType="Button">
+            <Setter Property="Background" Value="#F59E0B" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#D97706" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ToolbarSecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F1F5F9" />
+                    <Setter Property="BorderBrush" Value="#94A3B8" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ApplyButton" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="24,8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1D4ED8" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#CBD5E1" />
+                    <Setter Property="Foreground" Value="#94A3B8" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TextLinkButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.75" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GridHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="8,8" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="GridHeaderCenterStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource GridHeaderStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Top Toolbar -->
+            <RowDefinition Height="*" />     <!-- Central Grid / Drop Zone -->
+            <RowDefinition Height="Auto" />  <!-- Bottom Status Bar -->
+        </Grid.RowDefinitions>
+
+        <!-- TOP TOOLBAR -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" /> <!-- Action buttons -->
+                    <ColumnDefinition Width="*" />    <!-- Spacer / Progress -->
+                    <ColumnDefinition Width="Auto" /> <!-- Search box -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Toolbar Actions -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- + Add Tables Button -->
+                    <Button Style="{StaticResource AddTablesButton}" Command="{Binding AddTablesCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="+" FontSize="15" FontWeight="Bold" Margin="0,-2,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Add Tables" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Batch Actions Split/Dropdown Button -->
+                    <Button x:Name="BtnBatchActions"
+                            Style="{StaticResource ToolbarSecondaryButton}"
+                            Margin="10,0,0,0"
+                            Click="BatchActionsButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Batch Actions" VerticalAlignment="Center" />
+                            <TextBlock Text=" ▾" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="#64748B" />
+                        </StackPanel>
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Update Views" Command="{Binding UpdateViewsCommand}" />
+                                <MenuItem Header="Duplicate Views" Command="{Binding DuplicateViewsCommand}" />
+                                <MenuItem Header="Absolute / Relative Path" Command="{Binding AbsoluteRelativePathCommand}" />
+                                <Separator />
+                                <MenuItem Header="Open File(s)" Command="{Binding OpenFilesCommand}" />
+                                <MenuItem Header="Open Folder(s)" Command="{Binding OpenFoldersCommand}" />
+                                <Separator />
+                                <MenuItem Header="Reload From…" Command="{Binding ReloadFromCommand}"
+                                          ToolTip="Relink selected item(s) to a new source file or folder" />
+                                <MenuItem Header="Unlink View" Command="{Binding UnlinkViewCommand}"
+                                          ToolTip="Remove from SmartSchedule without deleting the Revit view or source file" />
+                                <Separator />
+                                <MenuItem Header="Delete View(s)" Command="{Binding DeleteViewsCommand}" />
+                                <Separator />
+                                <MenuItem Header="Settings" Command="{Binding OpenSettingsCommand}"
+                                          ToolTip="Configure Advanced Mapping, Line Styles, and Text Styles" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+
+                    <!-- Refresh Button -->
+                    <Button Style="{StaticResource ToolbarSecondaryButton}"
+                            Margin="10,0,0,0"
+                            Command="{Binding RefreshCommand}"
+                            ToolTip="Refresh status and timestamps of source spreadsheets">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⟳" FontSize="14" FontWeight="Bold" Margin="0,-2,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Middle: Progress indicator when busy -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                    <ProgressBar Width="120" Height="8" Value="{Binding ProgressPercentage}" Maximum="100" Margin="0,0,8,0" Foreground="#2563EB" />
+                    <TextBlock Text="{Binding ProgressPercentage, StringFormat='Completed {0:0}%'}" FontSize="11.5" Foreground="#64748B" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Right: Search Box -->
+                <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Width="240" Height="34" VerticalAlignment="Center">
+                    <Grid Margin="8,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="🔍" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0" />
+
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding ManageSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 VerticalAlignment="Center"
+                                 FontSize="12.5"
+                                 Foreground="#1E293B" />
+
+                        <!-- Search placeholder -->
+                        <TextBlock Grid.Column="1"
+                                   Text="Search..."
+                                   FontSize="12.5"
+                                   Foreground="#94A3B8"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding ManageSearchText, Converter={StaticResource StringToVis}}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- CENTRAL CONTENT: DATAGRID & WATERMARK -->
+        <Grid Grid.Row="1" Background="#FFFFFF">
+            <!-- Master DataGrid -->
+            <DataGrid ItemsSource="{Binding FilteredManagedItemsView}"
+                      SelectedItem="{Binding SelectedManagedItem}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#F1F5F9"
+                      Background="#FFFFFF"
+                      RowBackground="#FFFFFF"
+                      AlternatingRowBackground="#F8FAFC"
+                      BorderThickness="0"
+                      RowHeight="36"
+                      SelectionMode="Single"
+                      EnableRowVirtualization="True"
+                      HeadersVisibility="Column">
+
+                <DataGrid.Columns>
+                    <!-- 1. Checkbox Column -->
+                    <DataGridTemplateColumn Width="42" HeaderStyle="{StaticResource GridHeaderCenterStyle}">
+                        <DataGridTemplateColumn.Header>
+                            <CheckBox IsChecked="{Binding DataContext.IsAllSelected, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      IsThreeState="True"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center"
+                                      ToolTip="Select / Deselect All" />
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 2. Action / Edit Column -->
+                    <DataGridTemplateColumn Width="46" Header="Edit" HeaderStyle="{StaticResource GridHeaderCenterStyle}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <Button Style="{StaticResource TextLinkButton}"
+                                        Command="{Binding DataContext.EditItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        ToolTip="Edit or Relink view">
+                                    <TextBlock Text="✏️" FontSize="12" />
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 3. View Name (editable) -->
+                    <DataGridTemplateColumn Width="180" Header="View Name" HeaderStyle="{StaticResource GridHeaderStyle}"
+                                            SortMemberPath="ViewName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding ViewName}"
+                                           FontWeight="Medium"
+                                           Foreground="#0F172A"
+                                           FontSize="12.5"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding ViewName}"
+                                           Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBox Text="{Binding ViewName, UpdateSourceTrigger=LostFocus}"
+                                         BorderThickness="0"
+                                         Padding="6,0"
+                                         FontSize="12.5"
+                                         VerticalAlignment="Center"
+                                         x:Name="ViewNameEditor" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 4. Type (Table / Image) -->
+                    <DataGridTemplateColumn Width="80" Header="Type" HeaderStyle="{StaticResource GridHeaderCenterStyle}"
+                                            SortMemberPath="ScheduleType">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding ScheduleType}"
+                                           Foreground="#475569"
+                                           FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <ComboBox SelectedValue="{Binding ScheduleType, UpdateSourceTrigger=PropertyChanged}"
+                                          SelectedValuePath="Content"
+                                          FontSize="12"
+                                          BorderThickness="0"
+                                          VerticalAlignment="Center">
+                                    <ComboBoxItem Content="Table" />
+                                    <ComboBoxItem Content="Image" />
+                                </ComboBox>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 5. Auto Sync -->
+                    <DataGridTemplateColumn Width="70" Header="Auto Sync" HeaderStyle="{StaticResource GridHeaderCenterStyle}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <CheckBox IsChecked="{Binding AutoSync, UpdateSourceTrigger=PropertyChanged}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 6. DPI -->
+                    <DataGridTemplateColumn Width="56" Header="DPI" HeaderStyle="{StaticResource GridHeaderCenterStyle}"
+                                            SortMemberPath="Dpi">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding Dpi}"
+                                           Foreground="#475569"
+                                           FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           ToolTip="Image resolution in dots-per-inch (72–1200)" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBox Text="{Binding Dpi, UpdateSourceTrigger=LostFocus}"
+                                         BorderThickness="0"
+                                         FontSize="12"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 7. Black &amp; White -->
+                    <DataGridTemplateColumn Width="52" Header="B&amp;W" HeaderStyle="{StaticResource GridHeaderCenterStyle}"
+                                            SortMemberPath="BlackAndWhite">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <CheckBox IsChecked="{Binding BlackAndWhite, UpdateSourceTrigger=PropertyChanged}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          ToolTip="Render in black &amp; white" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 8. Last Modified -->
+                    <DataGridTemplateColumn Width="130" Header="Last Modified" HeaderStyle="{StaticResource GridHeaderStyle}"
+                                            SortMemberPath="LastModified">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding LastModified, StringFormat='MM/dd/yy HH:mm'}"
+                                           Foreground="#64748B"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 9. WorkSheet -->
+                    <DataGridTemplateColumn Width="110" Header="WorkSheet" HeaderStyle="{StaticResource GridHeaderStyle}"
+                                            SortMemberPath="WorksheetName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding WorksheetName}"
+                                           Foreground="#334155"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBox Text="{Binding WorksheetName, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0"
+                                         Padding="6,0"
+                                         FontSize="12"
+                                         VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 10. Region / Page Selection -->
+                    <DataGridTemplateColumn Width="110" Header="Region/Page" HeaderStyle="{StaticResource GridHeaderStyle}"
+                                            SortMemberPath="RangeSelection">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding RangeSelection}"
+                                           Foreground="#334155"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBox Text="{Binding RangeSelection, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0"
+                                         Padding="6,0"
+                                         FontSize="12"
+                                         VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 11. View Type -->
+                    <DataGridTemplateColumn Width="125" Header="View Type" HeaderStyle="{StaticResource GridHeaderStyle}"
+                                            SortMemberPath="ViewType">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding ViewType}"
+                                           Foreground="#334155"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <ComboBox SelectedValue="{Binding ViewType, UpdateSourceTrigger=PropertyChanged}"
+                                          SelectedValuePath="Content"
+                                          FontSize="12"
+                                          BorderThickness="0"
+                                          VerticalAlignment="Center">
+                                    <ComboBoxItem Content="Drafting View" />
+                                    <ComboBoxItem Content="Schedule View" />
+                                    <ComboBoxItem Content="Legend View" />
+                                </ComboBox>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- 12. File Path -->
+                    <DataGridTemplateColumn Width="*" Header="File Path" HeaderStyle="{StaticResource GridHeaderStyle}"
+                                            SortMemberPath="FileName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type models:ManagedScheduleItem}">
+                                <TextBlock Text="{Binding FileName}"
+                                           ToolTip="{Binding FilePath}"
+                                           Foreground="#64748B"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- EMPTY WATERMARK DROP OVERLAY (Visible when no items) -->
+            <Border Visibility="{Binding ManagedItems.Count, Converter={StaticResource CountToVis}}"
+                    Background="#FAFAFA"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="2"
+                    CornerRadius="8"
+                    Margin="40,30"
+                    Cursor="Hand"
+                    MouseDown="DropZone_MouseDown">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <!-- Dashed border representation -->
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F1F5F9" />
+                                <Setter Property="BorderBrush" Value="#3B82F6" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Upload icon circle -->
+                    <Border Width="64" Height="64" Background="#E0E7FF" CornerRadius="32" HorizontalAlignment="Center" Margin="0,0,0,16">
+                        <TextBlock Text="↑" FontSize="32" FontWeight="Bold" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0" />
+                    </Border>
+
+                    <TextBlock Text="Drop your files here or click here to browse"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#334155"
+                               HorizontalAlignment="Center" />
+
+                    <TextBlock Text="Supports Excel (.xlsx, .xlsm, .csv), PDF (.pdf), and Image (.png, .jpg, .bmp, .tif) files"
+                               FontSize="12.5"
+                               Foreground="#94A3B8"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- BOTTOM STATUS BAR -->
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" /> <!-- Item Counters -->
+                    <ColumnDefinition Width="*" />    <!-- Spacer -->
+                    <ColumnDefinition Width="Auto" /> <!-- Actions & Apply -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Counters -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Total -->
+                    <TextBlock Text="Total: " FontSize="12.5" Foreground="#64748B" />
+                    <TextBlock Text="{Binding TotalCount}" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" />
+
+                    <TextBlock Text=" | " FontSize="12.5" Foreground="#CBD5E1" Margin="8,0" />
+
+                    <!-- Legends -->
+                    <TextBlock Text="Legends: " FontSize="12.5" Foreground="#64748B" />
+                    <TextBlock Text="{Binding LegendsCount}" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" />
+
+                    <TextBlock Text=" | " FontSize="12.5" Foreground="#CBD5E1" Margin="8,0" />
+
+                    <!-- Schedules -->
+                    <TextBlock Text="Schedules: " FontSize="12.5" Foreground="#64748B" />
+                    <TextBlock Text="{Binding SchedulesCount}" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" />
+
+                    <TextBlock Text=" | " FontSize="12.5" Foreground="#CBD5E1" Margin="8,0" />
+
+                    <!-- Drafting -->
+                    <TextBlock Text="Drafting: " FontSize="12.5" Foreground="#64748B" />
+                    <TextBlock Text="{Binding DraftingCount}" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" />
+
+                    <TextBlock Text=" | " FontSize="12.5" Foreground="#CBD5E1" Margin="8,0" />
+
+                    <!-- Staging -->
+                    <TextBlock Text="Staging: " FontSize="12.5" Foreground="#64748B" />
+                    <TextBlock Text="{Binding StagingCount}" FontSize="12.5" FontWeight="Bold" Foreground="#D97706" />
+                </StackPanel>
+
+                <!-- Middle Status Reporting -->
+                <TextBlock Grid.Column="1"
+                           Text="{Binding CurrentOperationStatus}"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Foreground="#475569"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"
+                           Margin="16,0"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding CurrentOperationStatus}" />
+
+                <!-- Right Side Actions & Apply Button -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Feedback Link -->
+                    <Button Style="{StaticResource TextLinkButton}"
+                            Command="{Binding FeedbackCommand}"
+                            VerticalAlignment="Center"
+                            Margin="0,0,16,0">
+                        <TextBlock Text="Feedback" FontSize="12.5" Foreground="#64748B" />
+                    </Button>
+
+                    <!-- Need something unique? Link -->
+                    <Button Style="{StaticResource TextLinkButton}"
+                            Command="{Binding NeedHelpCommand}"
+                            VerticalAlignment="Center"
+                            Margin="0,0,24,0">
+                        <TextBlock Text="Need something unique?" FontSize="12.5" Foreground="#2563EB" />
+                    </Button>
+
+                    <!-- Update Model Button -->
+                    <Button Style="{StaticResource ToolbarSecondaryButton}"
+                            Content="Update Model"
+                            Command="{Binding UpdateModelCommand}"
+                            Margin="0,0,8,0"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVisInvert}}" />
+
+                    <!-- Apply Button -->
+                    <Button Style="{StaticResource ApplyButton}"
+                            Content="Apply"
+                            Command="{Binding ApplyCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVisInvert}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

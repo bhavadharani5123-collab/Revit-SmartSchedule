@@ -1,0 +1,576 @@
+<Window
+    x:Class="SmartSchedule.Views.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:viewModels="clr-namespace:SmartSchedule.ViewModels"
+    xmlns:views="clr-namespace:SmartSchedule.Views"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance viewModels:SettingsViewModel}"
+    Title="SmartSchedule Settings"
+    Width="720"
+    Height="640"
+    MinWidth="640"
+    MinHeight="540"
+    WindowStartupLocation="CenterOwner"
+    Background="#F8FAFC"
+    FontFamily="Segoe UI"
+    TextOptions.TextFormattingMode="Display"
+    ResizeMode="CanResize">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <views:NotEmptyStringToVisibilityConverter x:Key="NotEmptyStringToVisConverter" />
+
+        <Style x:Key="SectionHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#1E293B" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <Style x:Key="SectionDescription" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <Style x:Key="FormLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Width" Value="170" />
+        </Style>
+
+        <Style x:Key="FormComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="SettingCard" TargetType="Border">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="20,7" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1D4ED8" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="16,7" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F1F5F9" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SettingsTabControl" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0,12,0,0" />
+        </Style>
+
+        <Style x:Key="SettingsTabItem" TargetType="TabItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                Background="Transparent"
+                                BorderThickness="0,0,0,2"
+                                BorderBrush="Transparent"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="0,0,8,0">
+                            <ContentPresenter x:Name="ContentSite"
+                                              ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#2563EB" />
+                                <Setter Property="Foreground" Value="#2563EB" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsSelected" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter Property="Foreground" Value="#1E293B" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Header -->
+            <RowDefinition Height="*" />     <!-- 3 Functional Tabs -->
+            <RowDefinition Height="Auto" />  <!-- Status Message -->
+            <RowDefinition Height="Auto" />  <!-- Bottom Buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- Top Header -->
+        <Border Grid.Row="0" Margin="0,0,0,12" Padding="0,0,0,10" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Width="32" Height="32" Background="#2563EB" CornerRadius="6" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="⚙" Foreground="#FFFFFF" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="SmartSchedule Settings" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
+                    <TextBlock Text="Configure Advanced Mapping, Line Styles, Text Styles, and synchronization behaviors" FontSize="11.5" Foreground="#64748B" Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3 Tabs: General, Line Style, Text Style -->
+        <TabControl Grid.Row="1" Style="{StaticResource SettingsTabControl}" SelectedIndex="{Binding SelectedTabIndex}">
+
+            <!-- ═════════════════════════════════════════════════════════════ -->
+            <!-- TAB 1: GENERAL                                               -->
+            <!-- ═════════════════════════════════════════════════════════════ -->
+            <TabItem Header="General" Style="{StaticResource SettingsTabItem}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+                    <StackPanel Margin="0,4,0,0">
+
+                        <!-- A. Use Advanced Mapping Section -->
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <TextBlock Text="Advanced Mapping Activation" Style="{StaticResource SectionHeading}" />
+                                <TextBlock Text="Controls whether custom Line Style and Text Style mapping rules are applied when importing or updating tables." Style="{StaticResource SectionDescription}" />
+
+                                <CheckBox x:Name="ChkUseAdvancedMapping"
+                                          IsChecked="{Binding Settings.UseAdvancedMapping}"
+                                          FontSize="13"
+                                          FontWeight="SemiBold"
+                                          Foreground="#0F172A"
+                                          Cursor="Hand">
+                                    <TextBlock Text="Use Advanced Mapping" />
+                                </CheckBox>
+
+                                <Border Background="#F1F5F9" CornerRadius="4" Padding="10,8" Margin="0,10,0,0">
+                                    <TextBlock Text="When disabled, legacy TableGen-compatible behavior is preserved. Existing views remain unmodified until Advanced Mapping is explicitly enabled."
+                                               FontSize="11.5" Foreground="#475569" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- B. Update Behavior Section -->
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <TextBlock Text="Update Behavior" Style="{StaticResource SectionHeading}" />
+                                <TextBlock Text="Determines how SmartSchedule updates existing Revit views when synchronizing spreadsheet modifications." Style="{StaticResource SectionDescription}" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Update Mode:" Style="{StaticResource FormLabel}" />
+                                    <ComboBox Grid.Column="1"
+                                              Style="{StaticResource FormComboBox}"
+                                              ItemsSource="{Binding UpdateBehaviorOptions}"
+                                              SelectedItem="{Binding Settings.UpdateBehavior}" />
+                                </Grid>
+
+                                <!-- Explanatory description card based on selection -->
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Behavior Details:" FontWeight="SemiBold" FontSize="11" Foreground="#334155" Margin="0,0,0,2" />
+                                        <TextBlock Text="• Preserve existing Revit formatting: Updates cell text content while keeping manual Revit modifications to lines, fonts, and graphics."
+                                                   FontSize="11" Foreground="#64748B" Margin="0,1" TextWrapping="Wrap" />
+                                        <TextBlock Text="• Update imported content &amp; apply mappings: Re-evaluates spreadsheet structure and applies the configured Line Style and Text Style mappings."
+                                                   FontSize="11" Foreground="#64748B" Margin="0,1" TextWrapping="Wrap" />
+                                        <TextBlock Text="• Legacy update behavior: Recreates default drafting curves and text note types without custom style mapping."
+                                                   FontSize="11" Foreground="#64748B" Margin="0,1" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- C. Units & Formatting Section -->
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <TextBlock Text="Units and Formatting" Style="{StaticResource SectionHeading}" />
+                                <TextBlock Text="Configure how numeric data, cell alignment, empty cells, and text formatting are converted into Revit." Style="{StaticResource SectionDescription}" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Numeric Format:" Style="{StaticResource FormLabel}" />
+                                    <ComboBox Grid.Column="1"
+                                              Style="{StaticResource FormComboBox}"
+                                              ItemsSource="{Binding NumericFormatOptions}"
+                                              SelectedItem="{Binding Settings.NumericFormatHandling}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Empty Cell Handling:" Style="{StaticResource FormLabel}" />
+                                    <ComboBox Grid.Column="1"
+                                              Style="{StaticResource FormComboBox}"
+                                              ItemsSource="{Binding EmptyCellOptions}"
+                                              SelectedItem="{Binding Settings.EmptyCellHandling}" />
+                                </Grid>
+
+                                <StackPanel Margin="0,6,0,0">
+                                    <CheckBox IsChecked="{Binding Settings.PreserveNumberFormatting}"
+                                              Margin="0,0,0,8"
+                                              FontSize="12"
+                                              Foreground="#334155"
+                                              Cursor="Hand">
+                                        <TextBlock Text="Preserve Excel Number Formatting (currency, percentages, decimal precision)" />
+                                    </CheckBox>
+
+                                    <CheckBox IsChecked="{Binding Settings.PreserveHorizontalAlignment}"
+                                              Margin="0,0,0,8"
+                                              FontSize="12"
+                                              Foreground="#334155"
+                                              Cursor="Hand">
+                                        <TextBlock Text="Preserve Cell Horizontal Alignment (Left, Center, Right)" />
+                                    </CheckBox>
+
+                                    <CheckBox IsChecked="{Binding Settings.PreserveTextWrapping}"
+                                              Margin="0,0,0,4"
+                                              FontSize="12"
+                                              Foreground="#334155"
+                                              Cursor="Hand">
+                                        <TextBlock Text="Preserve Cell Text Wrapping where supported by Revit note bounds" />
+                                    </CheckBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ═════════════════════════════════════════════════════════════ -->
+            <!-- TAB 2: LINE STYLE                                            -->
+            <!-- ═════════════════════════════════════════════════════════════ -->
+            <TabItem Header="Line Style" Style="{StaticResource SettingsTabItem}">
+                <Grid Margin="0,4,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Notice banner -->
+                    <Border Grid.Row="0" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="ℹ" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Maps source Excel border styles to Revit line styles. Applied to Drafting and Legend views when Advanced Mapping is enabled."
+                                       FontSize="11.5" Foreground="#1E40AF" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Mapping DataGrid -->
+                    <DataGrid Grid.Row="1"
+                              x:Name="LineStylesGrid"
+                              ItemsSource="{Binding Settings.LineStyleMappings}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserSortColumns="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E2E8F0"
+                              Background="#FFFFFF"
+                              BorderBrush="#CBD5E1"
+                              BorderThickness="1"
+                              RowHeight="34"
+                              SelectionUnit="FullRow">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#F8FAFC" />
+                                <Setter Property="Foreground" Value="#475569" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="Padding" Value="10,7" />
+                                <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                <Setter Property="BorderBrush" Value="#E2E8F0" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <!-- Excel Border Style -->
+                            <DataGridTextColumn Header="Excel Line Style"
+                                                Binding="{Binding ExcelLineStyle}"
+                                                IsReadOnly="True"
+                                                Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Foreground" Value="#0F172A" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="10,0" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- Revit Line Style -->
+                            <DataGridTemplateColumn Header="Revit Line Style" Width="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox SelectedItem="{Binding RevitLineStyle, UpdateSourceTrigger=PropertyChanged}"
+                                                  ItemsSource="{Binding DataContext.AvailableRevitLineStyles, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                  Height="26"
+                                                  FontSize="12"
+                                                  VerticalContentAlignment="Center"
+                                                  Margin="4,2" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Description / Preview -->
+                            <DataGridTextColumn Header="Target / Scope"
+                                                Binding="{Binding Description}"
+                                                IsReadOnly="True"
+                                                Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#64748B" />
+                                        <Setter Property="FontSize" Value="11.5" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="8,0" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Bottom note -->
+                    <TextBlock Grid.Row="2" Text="* Styles are dynamically matched by name in the active Revit project. Missing styles gracefully fall back to &lt;Thin Lines&gt;."
+                               FontSize="11" Foreground="#64748B" Margin="0,8,0,0" />
+                </Grid>
+            </TabItem>
+
+            <!-- ═════════════════════════════════════════════════════════════ -->
+            <!-- TAB 3: TEXT STYLE                                            -->
+            <!-- ═════════════════════════════════════════════════════════════ -->
+            <TabItem Header="Text Style" Style="{StaticResource SettingsTabItem}">
+                <Grid Margin="0,4,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Notice banner -->
+                    <Border Grid.Row="0" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="ℹ" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Maps Excel cell typography and categories to Revit TextNoteTypes when creating Drafting or Legend Views."
+                                       FontSize="11.5" Foreground="#1E40AF" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Mapping DataGrid -->
+                    <DataGrid Grid.Row="1"
+                              x:Name="TextStylesGrid"
+                              ItemsSource="{Binding Settings.TextStyleMappings}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserSortColumns="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E2E8F0"
+                              Background="#FFFFFF"
+                              BorderBrush="#CBD5E1"
+                              BorderThickness="1"
+                              RowHeight="34"
+                              SelectionUnit="FullRow">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#F8FAFC" />
+                                <Setter Property="Foreground" Value="#475569" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="Padding" Value="10,7" />
+                                <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                <Setter Property="BorderBrush" Value="#E2E8F0" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <!-- Excel Text Style -->
+                            <DataGridTextColumn Header="Excel Text Category"
+                                                Binding="{Binding ExcelTextStyle}"
+                                                IsReadOnly="True"
+                                                Width="160">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Foreground" Value="#0F172A" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="10,0" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- Revit Text Type -->
+                            <DataGridTemplateColumn Header="Revit Text Type" Width="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox SelectedItem="{Binding RevitTextType, UpdateSourceTrigger=PropertyChanged}"
+                                                  ItemsSource="{Binding DataContext.AvailableRevitTextTypes, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                  Height="26"
+                                                  FontSize="12"
+                                                  VerticalContentAlignment="Center"
+                                                  Margin="4,2" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Font / Properties -->
+                            <DataGridTextColumn Header="Target Formatting"
+                                                Binding="{Binding FontProperties}"
+                                                IsReadOnly="True"
+                                                Width="150">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#475569" />
+                                        <Setter Property="FontSize" Value="11.5" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="8,0" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- Description -->
+                            <DataGridTextColumn Header="Scope"
+                                                Binding="{Binding Description}"
+                                                IsReadOnly="True"
+                                                Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#64748B" />
+                                        <Setter Property="FontSize" Value="11.5" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="8,0" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Revit API limitation indicator -->
+                    <Border Grid.Row="2" Background="#FEF3C7" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="⚠ Revit API Formatting Limitations:" FontWeight="SemiBold" FontSize="11" Foreground="#92400E" Margin="0,0,0,2" />
+                            <TextBlock Text="Drafting and Legend Views support individual element line styles, alignments, and text types. ViewSchedule cells inherit column formatting from Revit Schedule properties; individual cell-level borders and mixed fonts within a single schedule cell are not supported by the Revit Schedule API."
+                                       FontSize="11" Foreground="#78350F" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Status Message Banner -->
+        <TextBlock Grid.Row="2"
+                   Text="{Binding StatusMessage}"
+                   FontSize="12"
+                   Foreground="#2563EB"
+                   Margin="4,6,4,6"
+                   Visibility="{Binding StatusMessage, Converter={StaticResource NotEmptyStringToVisConverter}, FallbackValue=Collapsed}" />
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="0,12,0,0" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="Reset to Defaults"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ResetDefaultsCommand}" />
+
+                <Button Grid.Column="2"
+                        Content="Cancel"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding CancelCommand}"
+                        Margin="0,0,10,0"
+                        IsCancel="True" />
+
+                <Button Grid.Column="3"
+                        Content="Save &amp; Apply"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding SaveCommand}"
+                        IsDefault="True" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

@@ -1,0 +1,14 @@
+<RevitAddIns>
+    <AddIn Type="Application">
+        <Name>SmartSchedule</Name>
+        <Assembly>SmartSchedule\SmartSchedule.dll</Assembly>
+        <AddInId>584FBDCC-AB26-4C6B-BBB0-69449E17ECBE</AddInId>
+        <FullClassName>SmartSchedule.App.Application</FullClassName>
+        <VendorId>Development</VendorId>
+        <VendorDescription></VendorDescription>
+    </AddIn>
+    <ManifestSettings>
+        <UseRevitContext>False</UseRevitContext>
+        <ContextName>SmartSchedule</ContextName>
+    </ManifestSettings>
+</RevitAddIns>
